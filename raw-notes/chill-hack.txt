@@ -1,0 +1,75 @@
+https://tryhackme.com/room/chillhack
+
+Machine IP: 10.146.184.122
+Attack Machine: Kali VM on host machine with OpenVPN profile
+
+# commands
+## comments
+------------------------------------------------------------------------------------------------
+# nmap -A -T5 10.146.184.122
+
+## PORT   STATE SERVICE VERSION
+## 21/tcp open  ftp     vsftpd 3.0.5
+## | ftp-syst: 
+## |   STAT: 
+## | FTP server status:
+## |      Connected to ::ffff:192.168.138.43
+## |      Logged in as ftp
+## |      TYPE: ASCII
+## |      No session bandwidth limit
+## |      Session timeout in seconds is 300
+## |      Control connection is plain text
+## |      Data connections will be plain text
+## |      At session startup, client count was 3
+## |      vsFTPd 3.0.5 - secure, fast, stable
+## |_End of status
+## | ftp-anon: Anonymous FTP login allowed (FTP code 230)
+## |_-rw-r--r--    1 1001     1001           90 Oct 03  2020 note.txt
+## 22/tcp open  ssh     OpenSSH 8.2p1 Ubuntu 4ubuntu0.13 (Ubuntu Linux; protocol 2.0)
+## | ssh-hostkey: 
+## |   3072 b0:4e:3b:50:77:03:3c:cf:9a:78:3f:68:df:6d:32:55 (RSA)
+## |   256 8a:09:a3:46:68:ad:54:9f:3c:39:c5:8c:4e:a6:80:0a (ECDSA)
+## |_  256 76:a7:a1:72:3d:71:93:2b:08:be:6b:31:7f:cf:69:0a (ED25519)
+## 80/tcp open  http    Apache httpd 2.4.41 ((Ubuntu))
+## |_http-title: Game Info
+## |_http-server-header: Apache/2.4.41 (Ubuntu)
+
+
+Q: User Flag
+A: 
+
+## Since we have anonymous ftp login, let's just see what exists there.
+# ftp anonymous@10.146.184.122
+# ls
+# get note.txt
+# exit
+
+# cat note.txt
+## Anurodh told me that there is some filtering on strings being put in the command -- Apaar
+
+## Alright, since the website doesn't really seem to offer much on its face, let's check for any hidden directories.
+# gobuster dir --wordlist /usr/share/wordlists/dirb/common.txt --url http://10.146.184.122
+## .htaccess            (Status: 403) [Size: 279]
+## .hta                 (Status: 403) [Size: 279]
+## .htpasswd            (Status: 403) [Size: 279]
+## css                  (Status: 301) [Size: 314] [--> http://10.146.184.122/css/]
+## fonts                (Status: 301) [Size: 316] [--> http://10.146.184.122/fonts/]
+## images               (Status: 301) [Size: 317] [--> http://10.146.184.122/images/]
+## index.html           (Status: 200) [Size: 35184]
+## js                   (Status: 301) [Size: 313] [--> http://10.146.184.122/js/]
+## secret               (Status: 301) [Size: 317] [--> http://10.146.184.122/secret/]
+## server-status        (Status: 403) [Size: 279]
+
+## secret ??? let's check it out.
+## All this webpage has is an empty field saying "Command" and an execute button
+# pwd
+## /var/www/html/secret 
+# whoami
+## www-data
+
+## Tried to create a reverse shell for ease and got jump scared by a "ARE YOU A HACKER??" page LOL, guess we'll stay in the webpage
+
+
+
+Q: Root Flag
+A: 
