@@ -1,0 +1,44 @@
+https://tryhackme.com/room/sq2-box-office-4npjbgdt
+
+Machine IP: None
+Attack Machine: Kali VM on host machine with OpenVPN profile
+
+# commands
+## comments
+------------------------------------------------------------------------------------------------
+Q: What code was the Yeti hiding in his tape?
+A: BCA-BGHCD
+
+## Download the mp4 to Kali machine
+
+# file challenge-1794812965658.mp4
+## challenge-1794812965658.mp4: ISO Media, MP4 Base Media v1 [ISO 14496-12:2003]
+
+# strings -n 6 challenge-1794812965658.mp4
+## A video I leave for the fools who ascend,
+## but films become fangs when the first bytes you bend.
+## Strike the head from the reel, sixty-four runes overwrite,
+## and the elf beneath wakes to greet you tonight.
+## 7f454c4602010100000000000000000002003e0001000000163ed60000000000de3d960000000000000000000000000000000000400038000100000000000000
+
+## ^^ interesting
+## To me, it's reading as this is really an ELF file and we should look at the first 64 bytes of the file.  Probably some kind of overwrite?
+## But wait, the very next line starts with the ELF magic 7f 45 4c 46, and look at the length of it, that looks like it's 64 bytes!!!
+## Before messing with the mp4, let's leave it as is and create a new file.
+# cp challenge-1794812965658.mp4 revived.elf
+
+## Copy 7f454c4602010100000000000000000002003e0001000000163ed60000000000de3d960000000000000000000000000000000000400038000100000000000000 and open up hexedit.
+
+# hexedit revived.elf
+## Paste the string starting at 0x0
+# ctrl + x
+# Y
+
+# file revived.elf
+## revived.elf: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, no section header
+## NICE
+
+# chmod +x revived.elf
+# ./revived.elf
+
+## Complete the puzzle :)
